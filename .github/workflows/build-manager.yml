@@ -3,6 +3,11 @@ name: Build Manager
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      manager_only:
+        description: 'Skip desktop builds and mapping uploads'
+        type: boolean
+        default: false
 
 env:
   # Override this value to use a custom Manager package in all builds.
@@ -96,7 +101,7 @@ jobs:
       pack_ksuinit: true
   
   build-ksud-extra:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !inputs.manager_only
     needs: [build-lkm, build-ksuinit]
     strategy:
       matrix:
@@ -187,7 +192,7 @@ jobs:
 
       - name: Upload mappings
         uses: actions/upload-artifact@v7
-        if: ${{ ( github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' )) || github.ref_type == 'tag' }}
+        if: ${{ !inputs.manager_only && (( github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' )) || github.ref_type == 'tag') }}
         with:
           name: "mappings"
           path: "manager/app/build/outputs/mapping/release/"
