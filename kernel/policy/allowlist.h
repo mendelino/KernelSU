@@ -12,6 +12,10 @@ struct ksu_uid_policy;
 #define WEBVIEW_ZYGOTE_UID 1053
 #define FIRST_APPLICATION_UID 10000
 #define LAST_APPLICATION_UID 19999
+#define FIRST_SDK_SANDBOX_UID 20000
+#define LAST_SDK_SANDBOX_UID 29999
+#define FIRST_PCC_UID 30000
+#define LAST_PCC_UID 39999
 #define FIRST_ISOLATED_UID 99000
 #define LAST_ISOLATED_UID 99999
 
@@ -56,6 +60,18 @@ static inline bool is_appuid(uid_t uid)
 {
     uid_t appid = uid % PER_USER_RANGE;
     return appid >= FIRST_APPLICATION_UID && appid <= LAST_APPLICATION_UID;
+}
+
+// SDK sandbox and Private Compute Core processes run with the uid of their app
+// plus a fixed offset. Returns any other uid as is.
+static inline uid_t sandbox_to_appuid(uid_t uid)
+{
+    uid_t appid = uid % PER_USER_RANGE;
+    if (appid >= FIRST_SDK_SANDBOX_UID && appid <= LAST_SDK_SANDBOX_UID)
+        return uid - (FIRST_SDK_SANDBOX_UID - FIRST_APPLICATION_UID);
+    if (appid >= FIRST_PCC_UID && appid <= LAST_PCC_UID)
+        return uid - (FIRST_PCC_UID - FIRST_APPLICATION_UID);
+    return uid;
 }
 
 static inline bool is_isolated_process(uid_t uid)
